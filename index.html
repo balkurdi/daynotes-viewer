@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ملاحظاتي – عرض على الكمبيوتر</title>
+<style>
+  :root { --blue:#0040dd; --ink:#1a1a1a; --muted:#6b6b6b; --line:#d9d9d9; --bg:#f6f6f4; --card:#fff; --red:#d70015; --purple:#8944ab; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); padding:10px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  header h1 { font-size:18px; margin:0 0 0 12px; }
+  button, .btn { font:inherit; font-size:14px; padding:7px 12px; border:1px solid #bbb; border-radius:8px; background:#fff; cursor:pointer; color:var(--ink); }
+  button:hover, .btn:hover { background:#f0f0f0; }
+  button.primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+  button.on { background:#efe6f5; border-color:var(--purple); color:var(--purple); }
+  #status { color:var(--muted); font-size:13px; margin-inline-start:auto; }
+  .readonly { font-size:12px; color:#2a7a2a; border:1px solid #9c9; border-radius:20px; padding:2px 8px; }
+  main { display:flex; gap:16px; padding:16px; align-items:flex-start; }
+  aside { width:300px; flex:none; position:sticky; top:70px; max-height:calc(100vh - 86px); overflow:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  #view { flex:1; min-width:0; }
+  .cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .cal-head b { font-size:15px; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; font-size:13px; }
+  .cal .wd { color:var(--muted); font-size:11px; padding:2px 0; }
+  .cal .d { padding:6px 0; border-radius:6px; cursor:default; color:#aaa; }
+  .cal .d.has { color:var(--ink); font-weight:600; cursor:pointer; background:#eef3fb; }
+  .cal .d.has:hover { background:#dbe6f7; }
+  .cal .d.sel { outline:2px solid var(--blue); }
+  .cal .d.today { text-decoration:underline; }
+  .tabs { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  .tabs button { padding:5px 10px; font-size:13px; }
+  .tabs button.act { background:var(--ink); color:#fff; border-color:var(--ink); }
+  input[type=search], input[type=text] { width:100%; font:inherit; padding:7px 10px; border:1px solid #bbb; border-radius:8px; }
+  .list .item { padding:7px 6px; border-bottom:1px solid #eee; cursor:pointer; font-size:14px; }
+  .list .item:hover { background:#f5f7fb; }
+  .list .item small { color:var(--muted); display:block; }
+  .daybar { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .daybar h2 { margin:0; font-size:20px; flex:1; }
+  .daybar .hijri { color:var(--muted); font-size:14px; font-weight:normal; }
+  .page { background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.06); overflow:hidden; }
+  .page canvas { display:block; width:100%; }
+  .typed { white-space:pre-wrap; line-height:1.8; background:#fffbea; border:1px solid #eadfa8; border-radius:8px; padding:10px 14px; margin-bottom:10px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .chip { font-size:12px; border:1px solid var(--blue); color:var(--blue); border-radius:20px; padding:2px 8px; }
+  .chip.rem { border-color:#b07a00; color:#7a5500; }
+  .task { display:flex; gap:10px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin-bottom:8px; cursor:pointer; }
+  .task:hover { border-color:var(--blue); }
+  .task .meta { width:120px; flex:none; font-size:13px; color:var(--muted); }
+  .task .meta .late { color:var(--red); font-weight:600; }
+  .task canvas { flex:1; min-width:0; height:auto; max-height:70px; object-fit:contain; object-position:right; }
+  .empty { color:var(--muted); text-align:center; padding:40px 10px; }
+  .welcome { max-width:640px; margin:30px auto; line-height:1.9; }
+  .welcome h2 { margin-top:0; }
+  dialog { border:1px solid var(--line); border-radius:12px; max-width:560px; width:92%; }
+  dialog h3 { margin-top:0; }
+  .row { margin:10px 0; }
+  .note { font-size:13px; color:var(--muted); }
+  .files .f { padding:6px; border:1px solid #ddd; border-radius:6px; margin:4px 0; cursor:pointer; font-size:13px; }
+  .files .f.sel { border-color:var(--blue); background:#eef3fb; }
+  @media (max-width: 860px) { main { flex-direction:column; } aside { width:100%; position:static; max-height:none; } }
+  @media print { header, aside, .daybar button { display:none; } main { padding:0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ملاحظاتي</h1>
+  <span class="readonly" title="الصفحة تقرأ ملف المزامنة فقط ولا تكتب فيه شيئاً">للقراءة فقط</span>
+  <button id="btnGoogle" class="primary">الدخول بحساب Google</button>
+  <label class="btn" title="اختر ملف daynotes-sync.zip بعد تنزيله من Drive">فتح ملف من الكمبيوتر<input id="pick" type="file" accept=".zip" hidden></label>
+  <button id="btnReload" hidden>تحديث</button>
+  <button id="btnPersonal" title="إظهار لوحة المهام الشخصية">شخصي</button>
+  <button id="btnSettings" title="الإعدادات">⚙</button>
+  <span id="status"></span>
+</header>
+
+<main>
+  <aside id="side" hidden>
+    <div class="card">
+      <div class="cal-head">
+        <button id="mNext" title="الشهر التالي">›</button>
+        <b id="mTitle"></b>
+        <button id="mPrev" title="الشهر السابق">‹</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div style="margin-top:8px; display:flex; gap:6px;">
+        <button id="btnToday" style="flex:1">اليوم</button>
+        <button id="btnLatest" style="flex:1">آخر يوم مكتوب</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="tabs">
+        <button data-tab="days" class="act">الأيام</button>
+        <button data-tab="tasks">المهام المفتوحة</button>
+        <button data-tab="rem">التنبيهات</button>
+      </div>
+      <input id="q" type="search" placeholder="بحث في النص المكتوب والوسوم">
+      <div class="list" id="list" style="margin-top:8px"></div>
+    </div>
+  </aside>
+  <section id="view">
+    <div class="welcome card" id="welcome">
+      <h2>اقرأ ملاحظات DayNotes على الكمبيوتر</h2>
+      <p>تعرض هذه الصفحة أيامك وخط يدك ومهامك من ملف المزامنة <b>daynotes-sync.zip</b>، كما كتبتها على الجهاز.</p>
+      <p>طريقتان للفتح:</p>
+      <ol>
+        <li><b>الدخول بحساب Google:</b> تقرأ الصفحة الملف من Drive مباشرة، بإذن قراءة فقط.</li>
+        <li><b>فتح ملف من الكمبيوتر:</b> نزّل الملف من Drive ثم اختره هنا.</li>
+      </ol>
+      <p class="note">لا تكتب الصفحة في الملف ولا ترسله إلى أي مكان. تبقى الملاحظات في المتصفح ما دامت الصفحة مفتوحة، وتختفي عند إغلاقها.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <h3>الإعدادات</h3>
+  <div class="row">
+    <label>معرّف تطبيق Google (OAuth Client ID)</label>
+    <input id="cid" type="text" dir="ltr" placeholder="xxxxxxxx.apps.googleusercontent.com">
+    <div class="note">يُحفظ في هذا المتصفح فقط. تحتاجه مرة واحدة للدخول بحساب Google.</div>
+  </div>
+  <div class="row" id="filesRow" hidden>
+    <label>أي ملف مزامنة؟</label>
+    <div class="files" id="files"></div>
+    <div class="note">يوجد في Drive أكثر من ملف بالاسم نفسه. الأحدث تعديلاً هو عادة الملف الذي يستعمله التطبيق.</div>
+  </div>
+  <div style="display:flex; gap:8px; justify-content:flex-start; margin-top:14px">
+    <button id="dlgSave" class="primary">حفظ</button>
+    <button id="dlgClose">إغلاق</button>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
