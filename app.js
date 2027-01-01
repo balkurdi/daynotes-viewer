@@ -539,5 +539,6 @@
     if (e.key === "ArrowLeft") { const n = keys.find((k) => k > state.sel); if (n) showDay(n); }
     if (e.key === "ArrowRight") { const p = keys.filter((k) => k < state.sel).pop(); if (p) showDay(p); }
   });
+  window.DN = { clientId, loadGis };
   if (!window.DecompressionStream) status("هذا المتصفح قديم. افتح الصفحة في Chrome حديث.", true);
 })();

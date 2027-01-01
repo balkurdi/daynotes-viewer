@@ -60,6 +60,14 @@
   .note { font-size:13px; color:var(--muted); }
   .files .f { padding:6px; border:1px solid #ddd; border-radius:6px; margin:4px 0; cursor:pointer; font-size:13px; }
   .files .f.sel { border-color:var(--blue); background:#eef3fb; }
+  .tx textarea { width:100%; min-height:90px; font:inherit; padding:8px 10px; border:1px solid #bbb; border-radius:8px; resize:vertical; }
+  .drop { border:2px dashed #bbb; border-radius:10px; padding:18px; text-align:center; color:var(--muted); cursor:pointer; }
+  .drop.over { border-color:var(--blue); background:#eef3fb; color:var(--blue); }
+  .txlist .it { display:flex; gap:8px; align-items:center; border-bottom:1px solid #eee; padding:6px 2px; font-size:13px; }
+  .txlist .it .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .txlist .it small { color:var(--muted); }
+  .txlist .it button { padding:3px 8px; font-size:12px; }
+  #txStatus { font-size:13px; min-height:18px; }
   @media (max-width: 860px) { main { flex-direction:column; } aside { width:100%; position:static; max-height:none; } }
   @media print { header, aside, .daybar button { display:none; } main { padding:0; } }
 </style>
@@ -67,11 +75,12 @@
 <body>
 <header>
   <h1>ملاحظاتي</h1>
-  <span class="readonly" title="الصفحة تقرأ ملف المزامنة فقط ولا تكتب فيه شيئاً">للقراءة فقط</span>
+  <span class="readonly" title="الصفحة تقرأ ملف المزامنة فقط ولا تكتب فيه شيئاً">ملف المزامنة للقراءة فقط</span>
   <button id="btnGoogle" class="primary">الدخول بحساب Google</button>
   <label class="btn" title="اختر ملف daynotes-sync.zip بعد تنزيله من Drive">فتح ملف من الكمبيوتر<input id="pick" type="file" accept=".zip" hidden></label>
   <button id="btnReload" hidden>تحديث</button>
   <button id="btnPersonal" title="إظهار لوحة المهام الشخصية">شخصي</button>
+  <button id="btnTx" title="أرسل نصاً أو صورة أو ملفاً إلى جهاز Boox">صندوق النقل</button>
   <button id="btnSettings" title="الإعدادات">⚙</button>
   <span id="status"></span>
 </header>
@@ -132,7 +141,27 @@
   </div>
 </dialog>
 
+<dialog id="tx" class="tx">
+  <h3>صندوق النقل إلى الجهاز</h3>
+  <div class="note">ما ترسله هنا يُحفظ في مجلد «DayNotes نقل» في Drive، لك وحدك وغير مشارك مع أحد، وتفتحه من التطبيق على جهاز Boox.</div>
+  <div class="row">
+    <textarea id="txText" placeholder="اكتب أو الصق نصاً هنا"></textarea>
+    <button id="txSendText" class="primary" style="margin-top:6px">إرسال النص</button>
+  </div>
+  <div class="row">
+    <label class="drop" id="txDrop">الصق صورة هنا (Ctrl+V)، أو اسحب ملفاً، أو اضغط لاختيار ملفات<input id="txFiles" type="file" multiple hidden></label>
+  </div>
+  <div id="txStatus"></div>
+  <div class="row">
+    <div style="display:flex; align-items:center; gap:8px"><b style="flex:1">في الصندوق</b><button id="txRefresh">تحديث</button></div>
+    <div class="txlist" id="txList"><div class="note">سجّل الدخول لترى ما في الصندوق.</div></div>
+  </div>
+  <div class="note">أول مرة تطلب Google موافقتك على إذن يسمح للصفحة بإنشاء ملفاتها في Drive وحذفها هي فقط. لا يمسّ هذا الإذن ملف المزامنة ولا أي ملف آخر.</div>
+  <div style="margin-top:12px"><button id="txClose">إغلاق</button></div>
+</dialog>
+
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="transfer.js"></script>
 </body>
 </html>
